@@ -1,6 +1,10 @@
 'use client';
 
-import type { BookingDetails, BookingDocument } from '@aranyam/shared-types';
+import {
+  formatTimeOfDay,
+  type BookingDetails,
+  type BookingDocument,
+} from '@aranyam/shared-types';
 import {
   CalendarDays,
   Download,
@@ -122,7 +126,10 @@ export default function BookingDetailsPage() {
                     })}
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    {booking.eventTimeStart || 'Time not recorded'}
+                    {formatTimeOfDay(
+                      booking.eventTimeStart,
+                      'Time not recorded',
+                    )}
                   </p>
                 </div>
               </div>
@@ -145,37 +152,64 @@ export default function BookingDetailsPage() {
               <h2 className="text-xl font-semibold">Packages</h2>
             </div>
             <div className="divide-y divide-border">
-              {booking.orders.map((order) => (
-                <Link
-                  key={order.id}
-                  href={`/bookings/${booking.id}/orders/${order.id}`}
-                  className="flex items-center justify-between gap-4 p-5 hover:bg-ivory/70"
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span className="rounded-xl bg-primary/10 p-2 text-primary">
-                      <Package className="h-5 w-5" />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold">
-                        {order.packageName}
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        {order.packageType === 'ORDER_BY_KG'
-                          ? 'Order by KG'
-                          : `${order.guestCount ?? 0} guests`}
-                      </p>
+              {booking.orders.map((order) => {
+                const selectedItems = order.selectedItems ?? [];
+
+                return (
+                  <Link
+                    key={order.id}
+                    href={`/bookings/${booking.id}/orders/${order.id}`}
+                    className="block p-5 hover:bg-ivory/70"
+                  >
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="rounded-xl bg-primary/10 p-2 text-primary">
+                          <Package className="h-5 w-5" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate font-semibold">
+                            {order.packageName}
+                          </p>
+                          <p className="text-sm text-muted-foreground">
+                            {order.packageType === 'ORDER_BY_KG'
+                              ? 'Order by KG'
+                              : `${order.guestCount ?? 0} guests`}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <p className="font-semibold">
+                          {formatCurrency(order.totalAmount)}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          View full details →
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-semibold">
-                      {formatCurrency(order.totalAmount)}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {formatCustomerBookingStatus(booking.status)}
-                    </p>
-                  </div>
-                </Link>
-              ))}
+                    <div className="mt-4 border-t border-border pt-3">
+                      <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                        Selected items
+                      </p>
+                      {selectedItems.length > 0 ? (
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {selectedItems.map((item) => (
+                            <span
+                              key={item.id}
+                              className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-foreground"
+                            >
+                              {item.menuItemName}
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="mt-1 text-sm text-muted-foreground">
+                          Open the package to view its menu.
+                        </p>
+                      )}
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           </section>
         </div>

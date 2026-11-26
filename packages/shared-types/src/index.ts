@@ -461,6 +461,7 @@ export type OrderSummary = {
   totalAmount: string;
   createdAt: string;
   specialNotes?: string | null;
+  selectedItems?: OrderSelectedItem[];
   event?: {
     eventName?: string | null;
     eventDate: string;

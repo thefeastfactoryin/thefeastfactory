@@ -1,7 +1,13 @@
 'use client';
 
-import type { BookingSummary } from '@aranyam/shared-types';
-import { ArrowRight, CalendarDays, ClipboardList, MapPin } from 'lucide-react';
+import { formatTimeOfDay, type BookingSummary } from '@aranyam/shared-types';
+import {
+  ArrowRight,
+  CalendarDays,
+  ClipboardList,
+  MapPin,
+  Package,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { AuthRequiredPanel, StatePanel } from '../../components/ui/state-panel';
@@ -94,6 +100,35 @@ export default function BookingsPage() {
                     {formatCustomerBookingStatus(booking.status)}
                   </span>
                 </div>
+                <div className="mt-4 space-y-2 rounded-xl bg-ivory p-3">
+                  {booking.orders.map((order) => {
+                    const selectedItems = order.selectedItems ?? [];
+                    const visibleItems = selectedItems.slice(0, 3);
+                    const remainingItems =
+                      selectedItems.length - visibleItems.length;
+
+                    return (
+                      <div key={order.id} className="flex items-start gap-2">
+                        <Package className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-foreground">
+                            {order.packageName}
+                          </p>
+                          {visibleItems.length > 0 && (
+                            <p className="line-clamp-2 text-xs leading-5 text-muted-foreground">
+                              {visibleItems
+                                .map((item) => item.menuItemName)
+                                .join(', ')}
+                              {remainingItems > 0
+                                ? ` +${remainingItems} more`
+                                : ''}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
                 <div className="mt-4 space-y-2 text-sm text-muted-foreground">
                   <p className="flex items-center gap-2">
                     <CalendarDays className="h-4 w-4 text-primary" />
@@ -103,7 +138,7 @@ export default function BookingsPage() {
                       year: 'numeric',
                     })}{' '}
                     {booking.eventTimeStart
-                      ? `· ${booking.eventTimeStart}`
+                      ? `· ${formatTimeOfDay(booking.eventTimeStart)}`
                       : ''}
                   </p>
                   <p className="flex items-center gap-2 truncate">
