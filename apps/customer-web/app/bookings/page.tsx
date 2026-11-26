@@ -86,9 +86,9 @@ export default function BookingsPage() {
                 href={`/bookings/${booking.id}`}
                 className="group rounded-2xl border border-border bg-white p-5 shadow-card transition hover:-translate-y-0.5 hover:shadow-lg"
               >
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <p className="numeric-text font-semibold text-primary">
+                <div className="flex flex-col items-start justify-between gap-3 sm:flex-row">
+                  <div className="min-w-0">
+                    <p className="numeric-text break-words font-semibold text-primary">
                       {booking.bookingNumber}
                     </p>
                     <h2 className="mt-1 text-xl font-semibold">
@@ -96,7 +96,7 @@ export default function BookingsPage() {
                       {booking.orders.length === 1 ? '' : 's'}
                     </h2>
                   </div>
-                  <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
+                  <span className="shrink-0 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
                     {formatCustomerBookingStatus(booking.status)}
                   </span>
                 </div>
